@@ -6,6 +6,7 @@ from data_entry import get_date,get_amount,get_category,get_description
 class CSV:
     CSV_FILE = 'finance_data.csv'
     COLUMNS =["date","amount","category","description"]
+    FORMAT = "%d-%m-%Y" 
 
     @classmethod
     def initialize_csv(cls):
@@ -28,6 +29,30 @@ class CSV:
             writer = csv.DictWriter(csvfile,fieldnames=cls.COLUMNS)
             writer.writerow(new_entry)
             print("Entry added successfully.")
+    @classmethod
+    def get_transactions(cls,start_date,end_date):
+        df = pd.read_csv(cls.CSV_FILE)
+        df["date"] = pd.to_datetime(df["date"],format = CSV.FORMAT)
+        start_date = pd.to_datetime(start_date,format=CSV.FORMAT)
+        end_date = pd.to_datetime(end_date,format=CSV.FORMAT)
+
+        mask = (df["date"] >=start_date) & (df["date"] <= end_date)
+        filttered_df = df.loc[mask]
+
+        if df.empty:
+            print("No transactions found in the give date range. ")
+        else:
+            print(f"Transactions from {start_date.strftime(CSV.FORMAT)} to {end_date.strftime(CSV.FORMAT)}:")
+            print(filttered_df.to_string(index=False,formatters={"date":lambda x:x.strftime(CSV.FORMAT)}))
+
+        total_income = filttered_df[filttered_df["category"]=="Income"]["amount"].sum()
+        total_expense = filttered_df[filttered_df["category"]=="Expense"]["amount"].sum()
+        print("\nSummary:")
+        print(f"Total Income: ${total_income:.2f}")
+        print(f"Total Expense: ${total_expense:.2f}")
+        print(f"Net Balance: ${total_income - total_expense:.2f}")
+
+
 
 def add():
     CSV.initialize_csv()
@@ -37,5 +62,5 @@ def add():
     description = get_description() 
     CSV.add_entry(date,amount,category,description)
 
-if __name__ == "__main__":
+
     add()
