@@ -38,3 +38,5 @@ def get_category():
 
 def get_description():
     return input("Enter a description for the entry(optional): ")
+
+
